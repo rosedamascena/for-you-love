@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at bottom, #3b0d1e 0%, #14040a 100%);
+      color: #fff; height: 100vh; overflow: hidden;
+      display: flex; justify-content: center; align-items: center;
+    }
+    canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .music-btn {
+      position: fixed; top: 20px; right: 20px; z-index: 20;
+      background: rgba(255, 77, 109, 0.2); border: 1px solid rgba(255, 143, 163, 0.4);
+      color: #fff; width: 45px; height: 45px; border-radius: 50%;
+      font-size: 1.2rem; cursor: pointer; transition: 0.2s;
+    }
+    .music-btn:hover { background: rgba(255, 77, 109, 0.45); transform: scale(1.08); }
+    .section {
+      position: relative; z-index: 10;
+      background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 143, 163, 0.25); border-radius: 20px;
+      padding: 40px 30px; width: 90%; max-width: 450px; text-align: center;
+      box-shadow: 0 15px 35px rgba(20, 4, 10, 0.7); display: none;
+    }
+    .section.active { display: block; animation: muncul 0.5s ease; }
+    @keyframes muncul { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    h1 {
+      font-size: 2rem; margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffccd5, #ff4d6d, #c9184a);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    p { font-size: 1rem; line-height: 1.6; color: #f8e8ec; margin-bottom: 20px; }
+    input {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 143, 163, 0.35); background: rgba(20, 4, 10, 0.45);
+      color: #fff; font-size: 1rem; text-align: center; margin-bottom: 15px; outline: none;
+    }
+    input:focus { border-color: #ff4d6d; }
+    .btn {
+      background: linear-gradient(135deg, #c9184a, #ff4d6d, #ff8fa3); color: #fff;
+      border: none; padding: 12px 28px; font-size: 1rem; font-weight: bold;
+      border-radius: 50px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(255, 77, 109, 0.5); }
+    .error { color: #ff8fa3; font-size: 0.85rem; margin-top: 10px; min-height: 20px; }
+    .shake { animation: getar 0.4s; }
+    @keyframes getar { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .message-box {
+      text-align: left; background: rgba(20, 4, 10, 0.35); padding: 18px;
+      border-radius: 12px; margin-bottom: 20px; font-size: 0.95rem;
+      max-height: 45vh; overflow-y: auto;
+    }
+    .message-box::-webkit-scrollbar { width: 6px; }
+    .message-box::-webkit-scrollbar-thumb { background: linear-gradient(#ff4d6d, #ff8fa3); border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" src="cominguproses2.mp3" loop preload="auto"></audio>
+  <button type="button" id="btn-musik" class="music-btn" onclick="toggleMusik()">🔊</button>
+  <canvas id="fireworks"></canvas>
+
+  <!-- 1. WELCOME -->
+  <section id="sec-welcome" class="section active">
+    <h1>🌹 Hi, love! 🌹</h1>
+    <p>Ada sebuah pesan spesial yang disiapkan khusus untuk menyambut tahun baru. Siap membukanya?</p>
+    <button type="button" class="btn" onclick="bukaKejutan()">Buka Kejutan</button>
+  </section>
+
+  <!-- 2. PASSWORD -->
+  <section id="sec-password" class="section">
+    <h1>🔒 Verifikasi Dulu</h1>
+    <p>Masukkan kata sandi rahasia untuk membaca pesannya.<br><small>(Petunjuk: tahun baru)</small></p>
+    <input type="password" id="input-pass" placeholder="Ketik kata sandi..." onkeypress="if(event.key==='Enter') cekPassword()">
+    <br>
+    <button type="button" class="btn" onclick="cekPassword()">Buka Pesan</button>
+    <div id="pesan-error" class="error"></div>
+  </section>
+
+  <!-- 3. PESAN -->
+  <section id="sec-pesan" class="section">
+    <h1>🎆 Happy New Year 2027! 🎆</h1>
+    <div class="message-box" id="kotak-pesan">
+      <p style="margin-bottom:12px;"><strong>Happy New Year, My Love.</strong></p>
+      <p style="margin-bottom:12px;">We are in the last weeks of 2026, and i just want to thank you for making my life so beautiful the year.</p>
+      <p style="margin-bottom:12px;">Thank you for making me smile and laugh, thank you for being so understanding.</p>
+      <p style="margin-bottom:12px;">Thank you for being my biggest supporter, thank you for caring abaout me and i really appreciate you so much.</p>
+      <p style="margin-bottom:0;">I'll always stand beside you, i love u a lot🥂🌹</p>
+    </div>
+    <button type="button" class="btn" onclick="pindah('sec-welcome')">Ulangi dari Awal</button>
+  </section>
+
+  <script>
+    const PASSWORD = "1717";
+    const lagu = document.getElementById('bg-music');
+    const ikonMusik = document.getElementById('btn-musik');
+
+    function pindah(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'sec-password') {
+        document.getElementById('input-pass').value = '';
+        document.getElementById('pesan-error').innerText = '';
+      }
+      if (id === 'sec-pesan') document.getElementById('kotak-pesan').scrollTop = 0;
+    }
+
+    function bukaKejutan() {
+      pindah('sec-password');
+      lagu.play().then(() => {
+        ikonMusik.innerText = "🔊";
+      }).catch(() => {
+        ikonMusik.innerText = "🔇";
+        alert("Halaman berhasil dibuka, tapi file 'cominguproses.mp3' tidak ditemukan di folder yang sama.");
+      });
+    }
+
+    function toggleMusik() {
+      if (lagu.paused) {
+        lagu.play(); ikonMusik.innerText = "🔊";
+      } else {
+        lagu.pause(); ikonMusik.innerText = "🔇";
+      }
+    }
+
+    function cekPassword() {
+      const val = document.getElementById('input-pass').value;
+      const box = document.getElementById('sec-password');
+      if (val === PASSWORD) {
+        pindah('sec-pesan');
+        for (let i = 0; i < 5; i++) setTimeout(() => ledakan(Math.random()*canvas.width, Math.random()*canvas.height*0.5), i*300);
+      } else {
+        document.getElementById('pesan-error').innerText = "Kata sandi salah, coba lagi ya!";
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      }
+    }
+
+    // Kembang Api Nuansa Merah & Mawar
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+
+    let partikel = [];
+    const warna = ['#ff4d6d', '#ff758f', '#ffb3c1', '#c9184a', '#ffffff'];
+
+    function ledakan(x, y) {
+      const c = warna[Math.floor(Math.random() * warna.length)];
+      for (let i = 0; i < 40; i++) {
+        const a = Math.random() * Math.PI * 2, s = Math.random() * 5 + 1;
+        partikel.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, alpha: 1, c });
+      }
+    }
+
+    function loop() {
+      ctx.fillStyle = 'rgba(20, 4, 10, 0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.04) ledakan(Math.random()*canvas.width, Math.random()*canvas.height*0.6);
+      for (let i = partikel.length - 1; i >= 0; i--) {
+        let p = partikel[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.alpha -= 0.015;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI*2); ctx.fill();
+        if (p.alpha <= 0) partikel.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
